@@ -96,6 +96,7 @@ final class Ewus
      * @param   string       $domain        The National Health Fund (NFZ) branch code.
      * @param   string       $login         The operator login.
      * @param   string       $password      The operator password.
+     * @param   string|null  $totpCode      TOTP code from external app
      * @param   string|null  $operatorId    The operator type code.
      * @param   string|null  $operatorType  The operator identificator.
      * @return  \NGT\Ewus\Responses\LoginResponse
@@ -105,10 +106,11 @@ final class Ewus
         string $domain,
         string $login,
         string $password,
+        string $totpCode = null,
         string $operatorId = null,
         string $operatorType = null
     ): LoginResponse {
-        $request = new LoginRequest($domain, $login, $password, $operatorId, $operatorType);
+        $request = new LoginRequest($domain, $login, $password, $totpCode, $operatorId, $operatorType);
 
         /** @var \NGT\Ewus\Responses\LoginResponse */
         return self::handler()->handle($request);
