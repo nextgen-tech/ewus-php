@@ -24,20 +24,28 @@ class LoginRequest extends Request implements RequestContract
     private $password;
 
     /**
+     * TOTP-MFA code from external app
+     * @var string|null
+     */
+    private ?string $mfaTotp;
+
+    /**
      * The login request constructor.
      *
      * @param  string|null  $domain
      * @param  string|null  $login
      * @param  string|null  $password
+     * @param  string|null  $mfaTotp
      * @param  string|null  $operatorId
      * @param  string|null  $operatorType
      */
     public function __construct(
-        string $domain = null,
-        string $login = null,
-        string $password = null,
-        string $operatorId = null,
-        string $operatorType = null
+        ?string $domain = null,
+        ?string $login = null,
+        ?string $password = null,
+        ?string $mfaTotp = null,
+        ?string $operatorId = null,
+        ?string $operatorType = null
     ) {
         if ($domain !== null) {
             $this->setDomain($domain);
@@ -51,6 +59,7 @@ class LoginRequest extends Request implements RequestContract
             $this->setPassword($password);
         }
 
+        $this->setMfaTotp($mfaTotp);
         $this->setOperatorId($operatorId);
         $this->setOperatorType($operatorType);
     }
@@ -99,6 +108,26 @@ class LoginRequest extends Request implements RequestContract
     }
 
     /**
+     * Set request mfaTotp from external app.
+     *
+     * @param  string  $mfaTotp
+     */
+    public function setMfaTotp(?string $mfaTotp): void
+    {
+        $this->mfaTotp = $mfaTotp;
+    }
+
+    /**
+     * Get request mfaTotp
+     *
+     * @return string|null
+     */
+    public function getMfaTotp(): ?string
+    {
+        return $this->mfaTotp;
+    }
+
+    /**
      * @inheritDoc
      */
     protected function envelopeNamespaces(): array
@@ -129,5 +158,19 @@ class LoginRequest extends Request implements RequestContract
                 'auth:password' => $this->getPassword(),
             ],
         ];
+    }
+    protected function extraAuthCredentials(): array
+    {
+        $totp = $this->getMfaTotp();
+        if ($totp === null || $totp === '') {
+            return [];
+        }
+
+        return [[
+            'auth:name'  => 'mfaTotp',
+            'auth:value' => [
+                'auth:stringValue' => $totp,
+            ],
+        ]];
     }
 }

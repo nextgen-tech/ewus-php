@@ -151,7 +151,7 @@ trait Authorizeable
      *
      * @return  array[]
      */
-    private function authCredentials(): array
+    protected function authCredentials(): array
     {
         $credentials = [
             [
@@ -186,7 +186,25 @@ trait Authorizeable
             }
         }
 
+        $extras = $this->extraAuthCredentials();
+        if (!empty($extras)) {
+            if (array_keys($extras) !== range(0, count($extras) - 1)) {
+                $extras = [ $extras ];
+            }
+            $credentials = array_merge($credentials, $extras);
+        }
+
         return $credentials;
+    }
+
+    /**
+     * Hook for additional credentials elements (none by default).
+     *
+     * @return array[]  list of items in the format 'auth:item'
+     */
+    protected function extraAuthCredentials(): array
+    {
+        return [];
     }
 
     /**
